@@ -19,7 +19,7 @@ void main(){float e=q.y*q.y,br=ns(vec2(q.y*7.+sd*91.,q.x*1.1+sd*37.)),b2=ns(vec2
 float a=smoothstep(1.,.4,sqrt(e)+(.5-br)*.25)*smoothstep(1.05,.5,en);if(a*al<.04)discard;
 float rel=(br-b2)*1.0+q.y*-.16*(ax.x-ax.y*.6);vec3 c=col*(1.+rel*.24)+max(rel,0.)*.03;
 vec2 w=gl_FragCoord.xy/dt;c*=.965+.06*sin(w.x*2.1)*sin(w.y*2.1);O=vec4(c,a*al);}`;
-const ST=prog(NOI+`uniform vec2 r;uniform float cell,t,lay,hz,lt,pr;uniform int cols,rows;uniform float cam;uniform vec3 pa;uniform vec4 bx;uniform sampler2D A,S;out vec2 q,ax;out vec3 col;out float al,sd;
+const ST=prog(NOI+`uniform vec2 r;uniform float cell,t,lay,hz,lt,pr,tn;uniform int cols,rows;uniform float cam;uniform vec3 pa;uniform vec4 bx;uniform sampler2D A,S;out vec2 q,ax;out vec3 col;out float al,sd;
 vec3 h3(float n){return fract(sin(vec3(n,n+17.3,n+41.7))*vec3(43758.5453,22578.1459,19642.3490));}
 vec4 sc(vec2 p){vec2 u=clamp(p/r,.001,.999);vec4 s=texture(S,u);return vec4(texture(A,vec2(u.x,1.-u.y)).rgb*(1.-s.a)+s.rgb,s.a);}
 float L(vec2 p){return dot(sc(p).rgb,vec3(.35,.5,.25));}
@@ -34,7 +34,7 @@ float keep=1.;if(lay>1.5)keep=smoothstep(.035,.09,gm+s0.a*.05);if(lay>2.5)keep=s
 vec3 c=s0.rgb;float l=dot(c,vec3(.3,.55,.15));c=mix(vec3(l),c,1.14);c=mix(c,vec3(.24,.24,.5),smoothstep(.34,.0,l)*.5);
 float j=(1.-.72*mk)*(lay>1.5?.5:.8)*(1.-.62*s0.a);vec3 k=h3(sd*77.+3.);
 c+=(k.x<.3?vec3(.11,.05,-.09):k.x<.55?vec3(-.03,-.04,.13):k.x<.75?vec3(-.07,.07,-.01):vec3(.09,-.03,.05))*j*(.5+k.y);c*=1.+(k.z-.5)*.2*j;
-vec3 pt=mix(pa*.52+vec3(.02,.02,.08),mix(pa,vec3(1.,.965,.9),.84),lt);c=mix(c,pt,mk*mix(.42,.5,lt));
+vec3 pt=mix(pa*.52+vec3(.02,.02,.08),mix(pa,vec3(1.,.965,.9),.84),tn);c=mix(c,pt,mk*mix(.5,.6,tn));
 col=clamp(c,0.,1.);float env=smoothstep(0.,.18,life)*smoothstep(1.,.82,life);al=(lay<.5?1.:(lay>1.5?.9:.72)*env);
 vec2 v=vec2(float(gl_VertexID&1)*2.-1.,float(gl_VertexID>>1)*2.-1.);q=v;float ln=cell*(.62+.5*h.y)*mix(1.,1.45,wa*(1.-s0.a)),wd=cell*(.36+.2*h.x);
 if(keep<.5||(pr>.5&&lay<.5&&false)){gl_Position=vec4(2.);return;}
@@ -80,7 +80,7 @@ return{draw(src,o){const dt=Math.min(devicePixelRatio||1,o.mob?2:1.5)*q,w=Math.r
  g.bindVertexArray(v0);g.disable(g.BLEND);g.bindFramebuffer(g.FRAMEBUFFER,fb);g.viewport(0,0,128,128);g.useProgram(AIR.p);let u=AIR.u;g.uniform2f(u.r,128,128);g.uniform2f(u.m,o.mx,o.my);g.uniform1f(u.t,o.T);g.uniform1f(u.cam,o.cam/o.H*.45);g.uniform1f(u.hz,o.hz);g.uniform3fv(u.a,o.pal[0]);g.uniform3fv(u.b,o.pal[1]);g.uniform3fv(u.c,o.pal[2]);g.drawArrays(g.TRIANGLES,0,3);
  g.bindFramebuffer(g.FRAMEBUFFER,F0.f);g.viewport(0,0,w,h);const m=o.pal[1];g.clearColor(m[0],m[1],m[2],1);g.clear(g.COLOR_BUFFER_BIT);
  g.activeTexture(g.TEXTURE1);g.bindTexture(g.TEXTURE_2D,tS);g.texImage2D(g.TEXTURE_2D,0,g.RGBA,g.RGBA,g.UNSIGNED_BYTE,src);g.activeTexture(g.TEXTURE0);g.bindTexture(g.TEXTURE_2D,tA);
- g.enable(g.BLEND);g.blendFunc(g.SRC_ALPHA,g.ONE_MINUS_SRC_ALPHA);g.useProgram(ST.p);u=ST.u;g.uniform1i(u.A,0);g.uniform1i(u.S,1);g.uniform2f(u.r,o.W,o.H);g.uniform1f(u.t,o.T);g.uniform1f(u.hz,o.hz);g.uniform1f(u.lt,o.lt);g.uniform1f(u.cam,o.cam);g.uniform3fv(u.pa,o.pal[0]);g.uniform1f(u.dt,dt);g.uniform4fv(u.bx,o.box);
+ g.enable(g.BLEND);g.blendFunc(g.SRC_ALPHA,g.ONE_MINUS_SRC_ALPHA);g.useProgram(ST.p);u=ST.u;g.uniform1i(u.A,0);g.uniform1i(u.S,1);g.uniform2f(u.r,o.W,o.H);g.uniform1f(u.t,o.T);g.uniform1f(u.hz,o.hz);g.uniform1f(u.lt,o.lt);g.uniform1f(u.cam,o.cam);g.uniform3fv(u.pa,o.pal[0]);g.uniform1f(u.dt,dt);g.uniform4fv(u.bx,o.box);g.uniform1f(u.tn,o.tn||0);
  (o.mob?[26,14,8,4]:[34,19,10,4.8]).forEach((k,i)=>{const cs=Math.ceil(o.W/k)+2,rs=Math.ceil(o.H/k)+2;g.uniform1f(u.cell,k);g.uniform1f(u.lay,i);g.uniform1i(u.cols,cs);g.uniform1i(u.rows,rs);g.drawArraysInstanced(g.TRIANGLE_STRIP,0,4,cs*rs);if(i<2){g.uniform1f(u.lay,i+.25);g.drawArraysInstanced(g.TRIANGLE_STRIP,0,4,cs*rs)}});
  g.useProgram(LI.p);u=LI.u;g.uniform2f(u.r,o.W,o.H);g.uniform1f(u.un,o.un);g.uniform1i(u.S,1);g.uniform1f(u.dt,dt);g.bindVertexArray(v1);g.bindBuffer(g.ARRAY_BUFFER,bu);g.bufferData(g.ARRAY_BUFFER,o.LB,g.DYNAMIC_DRAW);for(const k of o.pt?[0]:[1,0]){g.uniform1f(u.ha,k);g.drawArraysInstanced(g.TRIANGLE_STRIP,0,4,o.N)}
  g.disable(g.BLEND);g.bindVertexArray(v0);g.activeTexture(g.TEXTURE0);const W8=F1.w,H8=F1.h;g.viewport(0,0,W8,H8);g.useProgram(BR.p);g.uniform1i(BR.u.A,0);g.uniform2f(BR.u.r,W8,H8);g.uniform1f(BR.u.th,.6+.2*o.lt);g.bindFramebuffer(g.FRAMEBUFFER,F1.f);g.bindTexture(g.TEXTURE_2D,F0.t);g.drawArrays(g.TRIANGLES,0,3);
